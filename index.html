@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081419">
+
+<title>Cyber Citadel | Enterprise Security Architecture</title>
+
+<!--
+Cyber Citadel: Educational security architecture visualization.
+Concept inspired by GREYCORTEX's "Cybersecurity as a castle."
+-->
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23081419'/%3E%3Cpath d='M32 8L53 20V44L32 56L11 44V20Z' fill='none' stroke='%23eac779' stroke-width='4'/%3E%3Cpath d='M32 20L42 25V37L32 44L22 37V25Z' fill='%2365e5b5'/%3E%3C/svg%3E">
+
+<script>
+(() => {
+    const url = new URL(window.location.href);
+
+    for (const key of [...url.searchParams.keys()]) {
+        if (key.startsWith("utm_")) {
+            url.searchParams.delete(key);
+        }
+    }
+
+    window.history.replaceState(null, "", url);
+})();
+</script>
+
+<link rel="stylesheet" href="./style.css">
+
+<style>
+
+:root {
+    --gold: #eac779;
+    --emerald: #65e5b5;
+    --muted: #91aeb3;
+    --text: #e6f1ee;
+    --panel: #102329;
+    --border: rgba(155,211,200,.16);
+    --blue: #79b9e8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(
+            ellipse at 80% 10%,
+            #1a3934 0%,
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 0% 90%,
+            #102c3a 0%,
+            transparent 45%
+        ),
+        #081419;
+
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(
+            rgba(125,210,190,.025) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(125,210,190,.025) 1px,
+            transparent 1px
+        );
+
+    background-size: 48px 48px;
+}
+
+.mast {
+    max-width: 1800px;
+    margin: auto;
+    padding: 17px 30px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    color: var(--gold);
+    font-size: 32px;
+    text-shadow: 0 0 22px #eac77966;
+}
+
+.mast strong {
+    font-size: 14px;
+    letter-spacing: 3px;
+}
+
+.headnote {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.system-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--emerald);
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald);
+    animation: pulse 2.5s infinite;
+}
+
+main {
+    max-width: 1800px;
+    margin: auto;
+    padding: 24px 30px 32px;
+    position: relative;
+}
+
+.intro {
+    margin-bottom: 20px;
+}
+
+.kicker {
+    color: var(--emerald);
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 600;
+}
+
+.intro h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(34px,4vw,62px);
+    font-weight: 400;
+    letter-spacing: -2px;
+    line-height: 1.1;
+    margin: 12px 0;
+}
+
+.intro h1 em {
+    color: var(--gold);
+    font-weight: 400;
+}
+
+.intro p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 1100px;
+    margin: 8px 0;
+}
+
+.overview {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+    margin: 20px 0 16px;
+}
+
+.metric {
+    position: relative;
+    padding: 17px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: linear-gradient(
+        135deg,
+        #18332f99,
+        #0b1b2399
+    );
+
+    overflow: hidden;
+    transition: border-color .25s,
+                transform .25s;
+}
+
+.metric:hover {
+    border-color: #eac77966;
+    transform: translateY(-2px);
+}
+
+.metric::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 18%;
+    height: 64%;
+    width: 2px;
+    background: var(--gold);
+    box-shadow: 0 0 10px var(--gold);
+}
+
+.metric-label {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 1.8px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.metric-value {
+    display: block;
+    font-size: 23px;
+    color: var(--text);
+    margin-top: 7px;
+    font-weight: 500;
+}
+
+.metric-detail {
+    display: block;
+    color: var(--emerald);
+    font-size: 11px;
+    line-height: 1.5;
+    margin-top: 6px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns:
+        minmax(0,2.7fr)
+        minmax(300px,1fr);
+
+    gap: 16px;
+    align-items: stretch;
+}
+
+.stage {
+    min-height: 560px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    background: radial-gradient(
+        ellipse at center,
+        #193b39,
+        #09191f
+    );
+
+    box-shadow:
+        0 18px 60px #00000033,
+        inset 0 0 60px #65e5b508;
+}
+
+.stage-top {
+    padding: 15px;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.stage-bottom {
+    padding: 15px;
+    font-size: 11px;
+}
+
+.info {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 23px;
+
+    background: linear-gradient(
+        155deg,
+        #18332fdd,
+        #0c1d24ee
+    );
+
+    box-shadow: 0 18px 60px #00000022;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-heading span {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.8px;
+}
+
+.panel-heading .panel-icon {
+    color: var(--gold);
+    font-size: 22px;
+}
+
+.info h2 {
+    font-family: Georgia, serif;
+    font-size: 29px;
+    font-weight: 400;
+    color: var(--gold);
+    margin: 12px 0;
+}
+
+.info p {
+    font-size: 13px;
+    line-height: 1.75;
+    color: #b7cecb;
+}
+
+.analogy {
+    border-left: 2px solid var(--gold);
+    background: #eac77908;
+    border-radius: 0 8px 8px 0;
+    padding: 14px;
+    margin: 18px 0;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+
+    transition:
+        background .2s,
+        box-shadow .2s,
+        border-color .2s;
+}
+
+button:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+}
+
+#play {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #65e5b544;
+    border-radius: 8px;
+    background: #65e5b510;
+    color: var(--emerald);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#play:hover {
+    background: #65e5b525;
+    box-shadow: 0 0 22px #65e5b515;
+}
+
+.context-box {
+    margin-top: 18px;
+    padding: 14px;
+    background: #79b9e809;
+    border: 1px solid #79b9e824;
+    border-radius: 9px;
+}
+
+.context-box h3 {
+    margin: 0 0 8px;
+    color: var(--blue);
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    font-weight: 600;
+}
+
+.context-box p {
+    margin: 0;
+    font-size: 12px;
+}
+
+.section-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 23px;
+}
+
+.section-label span:last-child {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+#layers {
+    margin-top: 12px;
+}
+
+.knowledge {
+    margin-top: 22px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: #10232988;
+    overflow: hidden;
+}
+
+.knowledge > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 18px 22px;
+    list-style: none;
+}
+
+.knowledge > summary::-webkit-details-marker {
+    display: none;
+}
+
+.knowledge > summary::after {
+    content: "+";
+    color: var(--gold);
+    font-size: 24px;
+}
+
+.knowledge[open] > summary::after {
+    content: "−";
+}
+
+.knowledge-title {
+    color: var(--gold);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.knowledge-subtitle {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.knowledge-content {
+    padding: 0 20px 20px;
+}
+
+.knowledge-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+}
+
+.knowledge-card {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: linear-gradient(
+        145deg,
+        #18332f66,
+        #09191f99
+    );
+}
+
+.knowledge-card .number {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.knowledge-card h3 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+    margin: 10px 0;
+}
+
+.knowledge-card p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.knowledge-card .evidence {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--emerald);
+    line-height: 1.7;
+}
+
+.framework {
+    margin-top: 16px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #08141966;
+}
+
+.framework h3 {
+    margin: 0 0 6px;
+    color: var(--gold);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.framework p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.framework-flow {
+    display: grid;
+    grid-template-columns: repeat(6,1fr);
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.framework-step {
+    padding: 14px 10px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #17342f77;
+}
+
+.framework-step strong {
+    display: block;
+    color: var(--emerald);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.framework-step span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+    margin-top: 7px;
+}
+
+.model-note {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 14px;
+}
+
+@keyframes pulse {
+    0%,100% {
+        opacity: 1;
+        box-shadow: 0 0 12px var(--emerald);
+    }
+
+    50% {
+        opacity: .45;
+        box-shadow: 0 0 3px var(--emerald);
+    }
+}
+
+@media (max-width: 1100px) {
+
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .overview,
+    .knowledge-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .framework-flow {
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    .headnote {
+        display: none;
+    }
+
+    .system-status {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 600px) {
+
+    main,
+    .mast {
+        padding: 15px;
+    }
+
+    .stage {
+        min-height: 380px;
+    }
+
+    .metric {
+        padding: 12px;
+    }
+
+    .metric-value {
+        font-size: 18px;
+    }
+
+    .knowledge-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .framework-flow {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .section-label span:last-child {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    .status-dot {
+        animation: none;
+    }
+
+    button,
+    .metric {
+        transition: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="mast">
+
+    <span class="logo" aria-hidden="true">⬡</span>
+
+    <strong>CYBER CITADEL</strong>
+
+    <span class="headnote">
+        ENTERPRISE SECURITY & RISK ARCHITECTURE
+    </span>
+
+    <div class="system-status">
+        <span class="status-dot"></span>
+        EDUCATIONAL SIMULATION
+    </div>
+
+</header>
+
+<main>
+
+    <div class="intro">
+
+        <div class="kicker">
+            CYBERSECURITY / RISK / GOVERNANCE / RESILIENCE
+        </div>
+
+        <h1>
+            Beyond the perimeter.
+            <em>Inside the defense.</em>
+        </h1>
+
+        <p>
+            Explore how interconnected security controls,
+            risk management practices and governance principles
+            protect enterprise environments. Each layer of the
+            fortress illustrates how organizations prevent threats,
+            detect suspicious activity, contain security incidents
+            and protect critical business operations.
+        </p>
+
+    </div>
+
+    <section class="overview"
+             aria-label="Security objectives">
+
+        <div class="metric">
+
+            <span class="metric-label">
+                01 / Prevent
+            </span>
+
+            <span class="metric-value">
+                Protection
+            </span>
+
+            <span class="metric-detail">
+                Reduce unauthorized access and exposure.
+            </span>
+
+        </div>
+
+        <div class="metric">
+
+            <span class="metric-label">
+                02 / Detect
+            </span>
+
+            <span class="metric-value">
+                Visibility
+            </span>
+
+            <span class="metric-detail">
+                Identify threats and abnormal activity.
+            </span>
+
+        </div>
+
+        <div class="metric">
+
+            <span class="metric-label">
+                03 / Contain
+            </span>
+
+            <span class="metric-value">
+                Isolation
+            </span>
+
+            <span class="metric-detail">
+                Restrict movement and limit impact.
+            </span>
+
+        </div>
+
+        <div class="metric">
+
+            <span class="metric-label">
+                04 / Respond
+            </span>
+
+            <span class="metric-value">
+                Resilience
+            </span>
+
+            <span class="metric-detail">
+                Coordinate response and support recovery.
+            </span>
+
+        </div>
+
+    </section>
+
+    <div class="layout">
+
+        <section id="stage"
+                 class="stage"
+                 aria-label="Interactive 3D castle">
+
+            <div id="render"></div>
+            <div id="markers"></div>
+
+            <div class="stage-top">
+
+                <span>
+                    01 / INTERACTIVE DEFENSE ARCHITECTURE
+                </span>
+
+                <button id="reset"
+                        type="button"
+                        aria-label="Reset castle view">
+                    Reset view
+                </button>
+
+            </div>
+
+            <div class="stage-bottom">
+
+                <span>
+                    Drag to orbit · Scroll to zoom · Select a defense
+                </span>
+
+                <button id="zoomout"
+                        aria-label="Zoom out">
+                    −
+                </button>
+
+                <button id="zoomin"
+                        aria-label="Zoom in">
+                    +
+                </button>
+
+            </div>
+
+            <div id="fallback" hidden>
+                3D rendering is unavailable on this device.
+                Explore the security controls using the
+                navigation below.
+            </div>
+
+        </section>
+
+        <aside id="info"
+               aria-live="polite"
+               class="info">
+
+            <div class="panel-heading">
+
+                <span>CONTROL INTELLIGENCE</span>
+
+                <span class="panel-icon">⬡</span>
+
+            </div>
+
+            <span id="tag" class="kicker"></span>
+
+            <h2 id="title"></h2>
+
+            <p id="definition"></p>
+
+            <div class="analogy">
+
+                <span class="kicker">
+                    FORTRESS ANALOGY
+                </span>
+
+                <p id="metaphor"></p>
+
+            </div>
+
+            <div class="trace">
+
+                <button id="play">
+                    ▶ Trace network traffic
+                </button>
+
+                <p id="trace-note">
+                    Explore how network activity moves
+                    through layered security controls.
+                </p>
+
+            </div>
+
+            <div class="context-box">
+
+                <h3>WHY LAYERED SECURITY MATTERS</h3>
+
+                <p>
+                    No individual control can eliminate
+                    every cybersecurity risk. Independent
+                    and complementary defenses help reduce
+                    the likelihood and potential impact
+                    of a security incident.
+                </p>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+    <div class="section-label">
+
+        <span class="kicker">
+            EXPLORE THE EIGHT SECURITY CONTROLS
+        </span>
+
+        <span>
+            SELECT A CONTROL TO INVESTIGATE
+        </span>
+
+    </div>
+
+    <nav id="layers"
+         aria-label="Defense controls">
+    </nav>
+
+    <details class="knowledge">
+
+        <summary>
+
+            <div>
+
+                <span class="knowledge-title">
+                    Enterprise Cybersecurity Knowledge Center
+                </span>
+
+                <span class="knowledge-subtitle">
+                    Explore governance, risk, assurance,
+                    security operations and resilience.
+                </span>
+
+            </div>
+
+        </summary>
+
+        <div class="knowledge-content">
+
+            <div class="knowledge-grid">
+
+                <article class="knowledge-card">
+
+                    <span class="number">DOMAIN 01</span>
+
+                    <h3>Security Architecture</h3>
+
+                    <p>
+                        Design interconnected security
+                        capabilities that protect networks,
+                        applications, infrastructure and
+                        sensitive information.
+                    </p>
+
+                    <div class="evidence">
+                        Assurance examples:
+                        Architecture diagrams, firewall rules,
+                        network segmentation and configuration
+                        reviews.
+                    </div>
+
+                </article>
+
+                <article class="knowledge-card">
+
+                    <span class="number">DOMAIN 02</span>
+
+                    <h3>Identity & Access Management</h3>
+
+                    <p>
+                        Ensure authorized individuals receive
+                        appropriate access based on business
+                        need, least privilege and defined
+                        responsibilities.
+                    </p>
+
+                    <div class="evidence">
+                        Assurance examples:
+                        Access approvals, authentication
+                        settings, privileged access reviews
+                        and account revocation records.
+                    </div>
+
+                </article>
+
+                <article class="knowledge-card">
+
+                    <span class="number">DOMAIN 03</span>
+
+                    <h3>Asset & Exposure Management</h3>
+
+                    <p>
+                        Maintain visibility into technology
+                        assets, identify vulnerabilities and
+                        prioritize remediation according to
+                        business criticality and exposure.
+                    </p>
+
+                    <div class="evidence">
+                        Assurance examples:
+                        Asset inventories, vulnerability scans,
+                        remediation records and patch reports.
+                    </div>
+
+                </article>
+
+                <article class="knowledge-card">
+
+                    <span class="number">DOMAIN 04</span>
+
+                    <h3>Security Operations</h3>
+
+                    <p>
+                        Monitor security events, investigate
+                        suspicious behavior and coordinate
+                        containment and incident response
+                        activities.
+                    </p>
+
+                    <div class="evidence">
+                        Assurance examples:
+                        Security alerts, investigation records,
+                        incident timelines and response playbooks.
+                    </div>
+
+                </article>
+
+                <article class="knowledge-card">
+
+                    <span class="number">DOMAIN 05</span>
+
+                    <h3>Third-Party Cyber Risk</h3>
+
+                    <p>
+                        Evaluate cybersecurity risks introduced
+                        by vendors, service providers and other
+                        external dependencies throughout the
+                        relationship lifecycle.
+                    </p>
+
+                    <div class="evidence">
+                        Assurance examples:
+                        Security questionnaires, SOC reports,
+                        independent assessments and remediation
+                        plans.
+                    </div>
+
+                </article>
+
+                <article class="knowledge-card">
+
+                    <span class="number">DOMAIN 06</span>
+
+                    <h3>Controls & Compliance</h3>
+
+                    <p>
+                        Translate applicable requirements into
+                        documented controls, assign ownership
+                        and evaluate whether controls operate
+                        as intended.
+                    </p>
+
+                    <div class="evidence">
+                        Assurance examples:
+                        Control narratives, testing records,
+                        risk and control matrices, audit
+                        evidence and exception tracking.
+                    </div>
+
+                </article>
+
+                <article class="knowledge-card">
+
+                    <span class="number">DOMAIN 07</span>
+
+                    <h3>Cyber Resilience</h3>
+
+                    <p>
+                        Prepare critical business services
+                        to withstand disruption and recover
+                        within defined business requirements.
+                    </p>
+
+                    <div class="evidence">
+                        Assurance examples:
+                        Recovery plans, backup testing,
+                        business impact assessments and
+                        recovery exercise results.
+                    </div>
+
+                </article>
+
+                <article class="knowledge-card">
+
+                    <span class="number">DOMAIN 08</span>
+
+                    <h3>Technology Risk & Governance</h3>
+
+                    <p>
+                        Establish accountability, risk
+                        tolerances, oversight mechanisms and
+                        decision-making processes that align
+                        cybersecurity with business objectives.
+                    </p>
+
+                    <div class="evidence">
+                        Assurance examples:
+                        Risk registers, policies, ownership
+                        assignments, risk indicators and
+                        management reporting.
+                    </div>
+
+                </article>
+
+            </div>
+
+            <section class="framework">
+
+                <h3>
+                    Cybersecurity Risk Management Lifecycle
+                </h3>
+
+                <p>
+                    The NIST Cybersecurity Framework 2.0
+                    organizes cybersecurity outcomes into six
+                    complementary functions. Governance provides
+                    direction across the entire lifecycle.
+                    The functions are interconnected rather than
+                    strictly sequential.
+                </p>
+
+                <div class="framework-flow">
+
+                    <div class="framework-step">
+                        <strong>GOVERN</strong>
+                        <span>
+                            Strategy, accountability and oversight
+                        </span>
+                    </div>
+
+                    <div class="framework-step">
+                        <strong>IDENTIFY</strong>
+                        <span>
+                            Assets, dependencies and risk exposure
+                        </span>
+                    </div>
+
+                    <div class="framework-step">
+                        <strong>PROTECT</strong>
+                        <span>
+                            Safeguards and preventive controls
+                        </span>
+                    </div>
+
+                    <div class="framework-step">
+                        <strong>DETECT</strong>
+                        <span>
+                            Monitoring and event identification
+                        </span>
+                    </div>
+
+                    <div class="framework-step">
+                        <strong>RESPOND</strong>
+                        <span>
+                            Investigation and incident management
+                        </span>
+                    </div>
+
+                    <div class="framework-step">
+                        <strong>RECOVER</strong>
+                        <span>
+                            Restoration and operational resilience
+                        </span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <p class="model-note">
+                This educational model illustrates general
+                cybersecurity principles. It does not represent
+                an actual enterprise environment, live network
+                activity, verified control effectiveness or
+                compliance certification.
+            </p>
+
+        </div>
+
+    </details>
+
+</main>
+
+<script type="module" src="./castle.mjs"></script>
+
+</body>
+</html>
